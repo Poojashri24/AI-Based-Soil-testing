@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌾 Soil Health Prediction</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(to right, #e0f7fa, #b2ebf2, #80deea);
+      font-family: 'Poppins', sans-serif;
+    }
+    .container {
+      max-width: 850px;
+      background: white;
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      margin: 2rem auto;
+    }
+    label {
+      font-weight: 500;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1 class="text-3xl font-bold text-center text-blue-700 mb-6">
+      🌱 Soil Health Prediction System
+    </h1>
+
+    <form id="soilForm" enctype="multipart/form-data" class="grid grid-cols-2 gap-4">
+      
+      <!-- Dropdowns -->
+      <div>
+        <label>Soil Type</label>
+        <select name="soil_type" class="w-full p-2 border rounded">
+          <option>Clayey</option>
+          <option>Loamy</option>
+          <option>Sandy</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Crop Type</label>
+        <select name="crop_type" class="w-full p-2 border rounded">
+          <option>Wheat</option>
+          <option>Rice</option>
+          <option>Maize</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Irrigation Type</label>
+        <select name="irrigation_type" class="w-full p-2 border rounded">
+          <option>Drip</option>
+          <option>Flood</option>
+          <option>Sprinkler</option>
+        </select>
+      </div>
+
+      <div>
+        <label>State</label>
+        <select name="state" class="w-full p-2 border rounded">
+          <option>Tamil Nadu</option>
+          <option>Kerala</option>
+          <option>Karnataka</option>
+        </select>
+      </div>
+
+      <div>
+        <label>District</label>
+        <select name="district" class="w-full p-2 border rounded">
+          <option>Chennai</option>
+          <option>Coimbatore</option>
+          <option>Madurai</option>
+        </select>
+      </div>
+
+      <!-- Numeric Inputs -->
+      <div>
+        <label>Latitude</label>
+        <input type="number" step="any" name="latitude" class="w-full p-2 border rounded">
+      </div>
+      <div>
+        <label>Longitude</label>
+        <input type="number" step="any" name="longitude" class="w-full p-2 border rounded">
+      </div>
+      <div>
+        <label>NDVI</label>
+        <input type="number" step="any" name="ndvi" class="w-full p-2 border rounded">
+      </div>
+      <div>
+        <label>Rainfall (mm)</label>
+        <input type="number" step="any" name="rainfall_mm" class="w-full p-2 border rounded">
+      </div>
+      <div>
+        <label>Temperature (°C)</label>
+        <input type="number" step="any" name="temperature_c" class="w-full p-2 border rounded">
+      </div>
+      <div>
+        <label>Humidity (%)</label>
+        <input type="number" step="any" name="humidity_pct" class="w-full p-2 border rounded">
+      </div>
+      <div>
+        <label>Fertilizer (kg/ha)</label>
+        <input type="number" step="any" name="fertilizer_kg_ha" class="w-full p-2 border rounded">
+      </div>
+      <div>
+        <label>Slope (°)</label>
+        <input type="number" step="any" name="slope_deg" class="w-full p-2 border rounded">
+      </div>
+
+      <!-- Image Upload -->
+      <div class="col-span-2">
+        <label>Upload Soil Image (optional)</label>
+        <input type="file" name="soil_image" accept="image/*" class="w-full p-2 border rounded">
+      </div>
+
+      <div class="col-span-2 text-center mt-4">
+        <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition">
+          🔍 Predict
+        </button>
+      </div>
+    </form>
+
+    <!-- Result Display -->
+    <div id="resultBox" class="mt-6 text-center hidden">
+      <h2 class="text-2xl font-semibold text-green-700">Prediction Result</h2>
+      <p id="prediction" class="text-lg mt-2"></p>
+      <p id="message" class="text-gray-700 mt-2"></p>
+    </div>
+
+  </div>
+
+  <script>
+    const form = document.getElementById("soilForm");
+    const resultBox = document.getElementById("resultBox");
+    const predictionText = document.getElementById("prediction");
+    const messageText = document.getElementById("message");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+
+      predictionText.innerHTML = "⏳ Processing...";
+      resultBox.classList.remove("hidden");
+
+      const response = await fetch("/predict", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await response.json();
+      if (data.error) {
+        predictionText.innerHTML = "❌ Error: " + data.error;
+        messageText.innerHTML = "";
+      } else {
+        predictionText.innerHTML = `<b>${data.prediction}</b>`;
+        messageText.innerHTML = data.message;
+      }
+    });
+  </script>
+</body>
+</html>
