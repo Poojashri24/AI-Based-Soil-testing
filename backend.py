@@ -7,7 +7,7 @@ from tensorflow.keras.preprocessing import image
 # ---------------------------
 # Load Models
 # ---------------------------
-tabular_model = joblib.load("soil_health_xgb_model.pkl")
+tabular_model = joblib.load("new_xgb_soil_model.pkl")
 image_model = load_model("soil_classifier_with_notsoil.h5")
 
 # Detect input size dynamically from CNN
